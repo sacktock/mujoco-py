@@ -26,6 +26,18 @@ from mujoco_py.version import get_version
 def get_nvidia_lib_dir():
     exists_nvidia_smi = subprocess.call("type nvidia-smi", shell=True,
                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE) == 0
+    custom_path = os.environ.get("MUJOCO_PY_NVIDIA_LIB_DIR")
+    if custom_path:
+        required = ["libEGL.so.1", "libOpenGL.so.0"]
+        missing = [
+            name for name in required
+            if not os.path.exists(os.path.join(custom_path, name))
+        ]
+        if missing:
+            raise RuntimeError(
+                f"{custom_path} is missing required libraries: {missing}"
+            )
+        return custom_path
     if not exists_nvidia_smi:
         return None
     docker_path = '/usr/local/nvidia/lib64'
