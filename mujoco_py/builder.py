@@ -230,6 +230,9 @@ class MujocoExtensionBuilder():
             extra_compile_args=[
                 '-fopenmp',  # needed for OpenMP
                 '-w',  # suppress numpy compilation warnings
+                # GCC 14+ makes this an error; cymj's named mjVisual_* structs
+                # alias MuJoCo 2.1's anonymous nested structs in mjVisual.
+                '-Wno-incompatible-pointer-types',
             ],
             extra_link_args=['-fopenmp'],
             language='c')
