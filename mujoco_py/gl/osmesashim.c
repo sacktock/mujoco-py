@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <GL/osmesa.h>
 #include "glshim.h"
 

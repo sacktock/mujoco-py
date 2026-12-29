@@ -1,4 +1,7 @@
 #define EGL_EGLEXT_PROTOTYPES
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
 #include "egl.h"
 #include "eglext.h"
 #include <GL/glew.h>
@@ -114,7 +117,7 @@ int initOpenGL(int device_id)
     if( GLEW_OK != err ) {
         // MuJoCo does this automatically, but we need it if we want
         // to create e.g. PBOs before calling MuJoCo rendering functions.
-        fprintf("glewInit error: %s\n", glewGetErrorString(err));
+        printf("glewInit error: %s\n", glewGetErrorString(err));
         return -9;
     }
 
@@ -270,14 +273,14 @@ void copyFBOToPBO(mjrContext* con,
         glBindBuffer(GL_PIXEL_PACK_BUFFER_ARB, pbo_rgb);
         glReadPixels(viewport.left, viewport.bottom, viewport.width, viewport.height,
                      GL_RGB, GL_UNSIGNED_BYTE,
-                     bufferOffset * viewport.width * viewport.height * 3);
+                     (void*)(uintptr_t)(bufferOffset * viewport.width * viewport.height * 3));
         glBindBuffer(GL_PIXEL_PACK_BUFFER_ARB, 0);
     }
     if (pbo_depth) {
         glBindBuffer(GL_PIXEL_PACK_BUFFER_ARB, pbo_depth);
         glReadPixels(viewport.left, viewport.bottom, viewport.width, viewport.height,
                      GL_DEPTH_COMPONENT, GL_UNSIGNED_SHORT,
-                     bufferOffset * viewport.width * viewport.height * sizeof(short));
+                     (void*)(uintptr_t)(bufferOffset * viewport.width * viewport.height * sizeof(short)));
         glBindBuffer(GL_PIXEL_PACK_BUFFER_ARB, 0);
     }
 
